@@ -1,0 +1,53 @@
+services:
+  # 1. Nodo Blockchain Local (Ethereum en modo Dev)
+  ethereum_node:
+    image: ethereum/client-go:v1.10.26
+    command: 
+      - "--dev"
+      - "--http"
+      - "--http.addr=0.0.0.0"
+      - "--http.api=eth,web3,net,personal"
+      - "--http.corsdomain=*"
+    ports:
+      - "8545:8545" # Puerto RPC para MetaMask / dApps
+    volumes:
+      - blockchain_data:/root/.ethereum
+    networks:
+      - web3_net
+
+  # 2. Base de datos para el Explorador de Bloques
+  db_explorer:
+    image: postgres:14-alpine
+    environment:
+      POSTGRES_USER: ${EXPLORER_DB_USER}
+      POSTGRES_PASSWORD: ${EXPLORER_DB_PASSWORD}
+      POSTGRES_DB: ${EXPLORER_DB_NAME}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${EXPLORER_DB_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - web3_net
+
+  # 3. Explorador de bloques visual (Ej. tipo Blockscout ligero)
+  block_explorer:
+    image: blockscout/blockscout:latest # Imagen conceptual para el ejemplo
+    ports:
+      - "4000:4000" # UI del explorador de bloques
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - ETH_NODE_RPC=${ETH_NODE_RPC}
+    depends_on:
+      db_explorer:
+        condition: service_healthy
+      ethereum_node:
+        condition: service_started
+    networks:
+      - web3_net
+
+volumes:
+  blockchain_data:
+
+networks:
+  web3_net:

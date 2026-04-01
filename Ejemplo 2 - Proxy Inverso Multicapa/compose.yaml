@@ -1,0 +1,40 @@
+services:
+  proxy:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - public_net
+
+  frontend:
+    image: node:18-alpine
+    command: npm run start
+    working_dir: /app
+    volumes:
+      - ./client:/app
+    networks:
+      - public_net
+
+  backend_api:
+    image: python:3.10
+    command: python -m http.server 8000
+    working_dir: /app
+    volumes:
+      - ./api:/app
+    networks:
+      - public_net
+      - private_db_net
+
+  database:
+    image: postgres:15
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    networks:
+      - private_db_net
+
+networks:
+  public_net:
+  private_db_net:
+    internal: true
