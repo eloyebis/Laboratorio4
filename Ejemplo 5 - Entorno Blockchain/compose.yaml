@@ -15,34 +15,15 @@ services:
     networks:
       - web3_net
 
-  # 2. Base de datos para el Explorador de Bloques
-  db_explorer:
-    image: postgres:14-alpine
-    environment:
-      POSTGRES_USER: ${EXPLORER_DB_USER}
-      POSTGRES_PASSWORD: ${EXPLORER_DB_PASSWORD}
-      POSTGRES_DB: ${EXPLORER_DB_NAME}
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${EXPLORER_DB_USER}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - web3_net
-
-  # 3. Explorador de bloques visual (Ej. tipo Blockscout ligero)
+  # 2. Explorador de bloques visual ligero
   block_explorer:
-    image: blockscout/blockscout:latest # Imagen conceptual para el ejemplo
+    image: alethio/ethereum-lite-explorer:latest # Alternativa ligera y 100% funcional sin necesidad de base de datos extra
     ports:
-      - "4000:4000" # UI del explorador de bloques
+      - "4000:80" # UI del explorador de bloques
     environment:
-      - DATABASE_URL=${DATABASE_URL}
-      - ETH_NODE_RPC=${ETH_NODE_RPC}
+      - APP_NODE_URL=http://localhost:8545 # El explorador web se ejecuta en el navegador, debe apuntar a localhost
     depends_on:
-      db_explorer:
-        condition: service_healthy
-      ethereum_node:
-        condition: service_started
+      - ethereum_node
     networks:
       - web3_net
 
