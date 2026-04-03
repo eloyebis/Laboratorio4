@@ -9,7 +9,7 @@ services:
       - "--http.api=eth,web3,net,personal"
       - "--http.corsdomain=*"
     ports:
-      - "8545:8545" # Puerto RPC para MetaMask / dApps
+      - "8545:8545"
     volumes:
       - blockchain_data:/root/.ethereum
     networks:
@@ -17,11 +17,11 @@ services:
 
   # 2. Explorador de bloques visual ligero
   block_explorer:
-    image: alethio/ethereum-lite-explorer:latest # Alternativa ligera y 100% funcional sin necesidad de base de datos extra
+    image: alethio/ethereum-lite-explorer:latest 
     ports:
-      - "4000:80" # UI del explorador de bloques
+      - "4000:80" 
     environment:
-      - APP_NODE_URL=http://localhost:8545 # El explorador web se ejecuta en el navegador, debe apuntar a localhost
+      - APP_NODE_URL=http://localhost:8545 
     depends_on:
       - ethereum_node
     networks:
